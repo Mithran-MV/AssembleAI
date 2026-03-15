@@ -1,0 +1,41 @@
+import { NextResponse } from "next/server";
+import { ZodError } from "zod";
+
+import { rejectReview } from "@/lib/review/actions";
+import { reviewActionRequestSchema } from "@/types/phase2";
+
+export async function POST(
+  request: Request,
+  { params }: { params: Promise<{ id: string }> },
+) {
+  try {
+    const { id } = await params;
+    const json = await request.json();
+    const payload = reviewActionRequestSchema.parse(json);
+    const result = rejectReview(id, payload.note);
+
+    return NextResponse.json({
+      ok: true,
+      data: {
+        result,
+      },
+    });
+  } catch (error) {
+    return NextResponse.json(
+      {
+        ok: false,
+        error: {
+          code: error instanceof ZodError ? "invalid_request" : "review_reject_failed",
+          message:
+            error instanceof ZodError
+              ? "Reviewer note is required."
+              : error instanceof Error
+                ? error.message
+                : "Failed to reject review item.",
+          retryable: !(error instanceof ZodError),
+        },
+      },
+      { status: error instanceof ZodError ? 400 : 500 },
+    );
+  }
+}
