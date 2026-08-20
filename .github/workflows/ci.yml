@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  check:
+    name: Lint, typecheck, test, build
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run lint
+      - run: npm run typecheck
+
+      # The workflow validator and the confidence scorer decide whether a run is
+      # auto-released or held for a human, so they are the parts worth guarding.
+      - run: npm test
+
+      - name: Build
+        run: npm run build
+        env:
+          # the build must not need a real key; the client is constructed lazily
+          # inside route handlers
+          OPENAI_API_KEY: ''
