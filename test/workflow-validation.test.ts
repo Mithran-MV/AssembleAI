@@ -1,23 +1,33 @@
 import { describe, expect, it } from 'vitest';
 import { getWorkflowValidationWarnings } from '@/lib/validation/workflow';
-import type { BuilderFlowEdge, BuilderFlowNode } from '@/types/workflow';
+import type { BuilderFlowEdge, BuilderFlowNode, BuilderNodeType } from '@/types/workflow';
 
 /**
  * These warnings are what stands between a user and a workflow that runs but
  * produces nothing useful, so the cases that must and must not warn are worth
  * pinning down.
  */
-function node(id: string, type: string): BuilderFlowNode {
+function node(id: string, type: BuilderNodeType): BuilderFlowNode {
   return {
     id,
     type: 'workflowNode',
     position: { x: 0, y: 0 },
-    data: { type, label: id },
-  } as BuilderFlowNode;
+    data: {
+      type,
+      title: id,
+      description: '',
+      category: 'processing',
+      accent: '',
+      stats: '',
+      stageLabel: '',
+      preview: '',
+      config: {},
+    },
+  };
 }
 
 function edge(source: string, target: string): BuilderFlowEdge {
-  return { id: `${source}-${target}`, source, target } as BuilderFlowEdge;
+  return { id: `${source}-${target}`, source, target };
 }
 
 describe('getWorkflowValidationWarnings', () => {

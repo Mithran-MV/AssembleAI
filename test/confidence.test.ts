@@ -10,12 +10,14 @@ import type { CriterionScore } from '@/types/phase2';
 function criterion(score: number, maxScore: number, missingEvidence: string[] = []): CriterionScore {
   return {
     criterionId: `c${score}-${maxScore}`,
-    label: 'criterion',
+    title: 'criterion',
     score,
     maxScore,
+    rationale: 'fixture',
+    matchedEvidence: [],
     missingEvidence,
-    evidence: [],
-  } as CriterionScore;
+    reasoningSteps: [],
+  };
 }
 
 const clean = {
